@@ -1,5 +1,6 @@
 import pygame
 from config import ANCHO_MUNDO
+from entities.sprite_animation import CicloSprites
 
 
 
@@ -52,6 +53,8 @@ class Player(pygame.sprite.Sprite):
 
     # === ATRIBUTOS PARA EL SISTEMA DE ARMAS ===
     self.mirando_derecha = True  # Dirección inicial del jugador
+    self.movimiento_x = 0
+    self.animacion_idle = CicloSprites("jugador_idle.png", ticks_por_frame=10)
 
   def recibir_daño(self, cantidad):
     """Absorbe el golpe con blindaje y devuelve si se aceptó el impacto."""
@@ -102,6 +105,7 @@ class Player(pygame.sprite.Sprite):
       movimiento_x = velocidad_actual
       self.mirando_derecha = True  # Está mirando a la derecha
 
+    self.movimiento_x = movimiento_x
     self.rect.x += movimiento_x
     self.gestionar_colisiones_x(plataformas)
 
@@ -129,6 +133,20 @@ class Player(pygame.sprite.Sprite):
       self.rect.y = 100
       self.vel_y = 0
 
+    self.animacion_idle.avanzar(self.en_reposo())
+
+  def en_reposo(self):
+    return (self.vida > 0 and self.en_suelo and not self.agachado
+            and self.movimiento_x == 0 and self.vel_y == 0)
+
+  def dibujar(self, superficie, camara_x=0, camara_y=0):
+    imagen = self.animacion_idle.imagen(self.mirando_derecha) if self.en_reposo() else None
+    if imagen is None:
+      imagen = self.image
+    destino = imagen.get_rect(midbottom=(self.rect.centerx - camara_x,
+                                        self.rect.bottom - camara_y))
+    superficie.blit(imagen, destino)
+
   def gestionar_colisiones_x(self, plataformas):
     for plataforma in pygame.sprite.spritecollide(
         self, plataformas, False
@@ -149,4 +167,5 @@ class Player(pygame.sprite.Sprite):
       elif self.vel_y < 0:
         self.rect.top = plataforma.rect.bottom
         self.vel_y = 0
+
 

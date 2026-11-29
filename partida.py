@@ -123,10 +123,11 @@ class Partida:
             if self.jugador.rect.colliderect(arma.rect.inflate(40, 40)):
                 texto = self.fuente_hud.render("[E]", True, (255, 255, 0))
                 ventana.blit(texto, (arma.rect.x - camara_x - 10, arma.rect.y - 25 - self.camara_y))
-        ventana.blit(self.jugador.image, (self.jugador.rect.x - camara_x, self.jugador.rect.y - self.camara_y))
+        self.jugador.dibujar(ventana, camara_x, self.camara_y)
         self.hud.dibujar(ventana, self.jugador)
         ayuda = self.fuente_hud.render("Esc · Pausa", True, (230, 230, 240))
         ventana.blit(ayuda, (ANCHO_PANTALLA - ayuda.get_width() - 20, 92))
+
 
 
 
