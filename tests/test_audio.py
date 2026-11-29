@@ -35,6 +35,8 @@ class AudioTests(unittest.TestCase):
         self.play.assert_called_once_with(-1)
         self.game.cambiar_estado("NIVELES")
         self.game.cambiar_estado("MENU")
+        self.game.cambiar_estado("CONTROLES")
+        self.game.cambiar_estado("MENU")
         self.play.assert_called_once_with(-1)
         self.stop.assert_not_called()
 
@@ -90,3 +92,4 @@ class AudioTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

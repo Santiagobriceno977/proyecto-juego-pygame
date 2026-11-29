@@ -151,7 +151,7 @@ class EnemyMovementTests(unittest.TestCase):
     def test_procedural_image_changes_pose_without_changing_hitbox(self):
         bounds = self.enemy.rect.copy()
         poses = []
-        with patch('pygame.image.load', side_effect=AssertionError('No textures')):
+        with patch('pygame.image.load', side_effect=FileNotFoundError('No sprite yet')):
             enemy = Enemy(100, 152)
             for action in ('CAMINAR', 'CORRER', 'PREPARAR', 'GOLPEAR', 'HERIDO', 'SALTAR'):
                 enemy.accion = action
@@ -193,3 +193,4 @@ class EnemyMovementTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

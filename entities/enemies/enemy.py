@@ -2,11 +2,12 @@ import math
 import random
 import pygame
 from entities.drop import Drop
+from entities.sprite_animation import CicloSprites
 from entities.enemies.enemy_draw import TAMANO, dibujar_cria
 
 
 class Enemy(pygame.sprite.Sprite):
-    """Cría con animación procedural y combate anunciado, sin texturas.
+    """Cría con sprites de patrulla y dibujo provisional para las otras acciones.
 
     Los tiempos se cuentan en actualizaciones a los 60 FPS del juego; así se
     detienen junto con la partida al pausar, sin depender del reloj de pared.
@@ -23,7 +24,10 @@ class Enemy(pygame.sprite.Sprite):
         super().__init__()
         self.ancho, self.alto = 32, 48
         # La imagen tiene margen para brazos; las colisiones siguen siendo 32x48.
-        self.image = pygame.Surface(TAMANO, pygame.SRCALPHA)
+        self.imagen_provisional = pygame.Surface(TAMANO, pygame.SRCALPHA)
+        self.image = self.imagen_provisional
+        self.animacion_caminar = CicloSprites("enemigo1.png", ticks_por_frame=8,
+                                              original_derecha=False)
         self.rect = pygame.Rect(x, y, self.ancho, self.alto)
         self.vida_maxima = vida_base
         self.vida = vida_base
@@ -52,6 +56,12 @@ class Enemy(pygame.sprite.Sprite):
         self._dibujar_pose()
 
     def _dibujar_pose(self):
+        if self.estado == "PATRULLAR" and self.accion in ("CAMINAR", "QUIETO"):
+            frame = self.animacion_caminar.imagen(self.mirando_derecha)
+            if frame is not None:
+                self.image = frame
+                return
+        self.image = self.imagen_provisional
         progreso = 1 - self.tiempo_herido / self.TAMBALEO if self.tiempo_herido else 0
         dibujar_cria(self.image, self.accion, self.fase_paso, progreso, self.mirando_derecha)
 
@@ -206,6 +216,7 @@ class Enemy(pygame.sprite.Sprite):
         self.gestionar_colisiones_y(plataformas)
         if self.en_suelo:
             self.direccion_salto = 0
+        self.animacion_caminar.avanzar(self.estado == "PATRULLAR" and self.accion == "CAMINAR")
         self._dibujar_pose()
 
     def gestionar_colisiones_x(self, plataformas, paso_x=None):
@@ -255,3 +266,4 @@ class Enemy(pygame.sprite.Sprite):
         if random.random() < 0.8:
             grupo_drops.add(Drop(self.rect.centerx, self.rect.centery))
         self.kill()
+

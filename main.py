@@ -50,7 +50,7 @@ class Juego:
     def _actualizar_musica_menu(self):
         if not pygame.mixer.get_init() or not self._musica_menu_cargada:
             return
-        if self.estado in ("MENU", "NIVELES"):
+        if self.estado in ("MENU", "NIVELES", "CONTROLES"):
             if not self._musica_menu_activa:
                 pygame.mixer.music.play(-1)
                 self._musica_menu_activa = True
@@ -174,5 +174,6 @@ class Juego:
 
 if __name__ == "__main__":
     Juego().ejecutar()
+
 
 

@@ -1,7 +1,8 @@
 # Crías básicas provisionales
 
-Se dibujan con `pygame.draw` en `entities/enemies/enemy_draw.py`; no necesitan
-PNG ni hojas de sprites. La imagen de 80 × 64 tiene márgenes para brazos y aviso,
+La patrulla usa `assets/sprites/enemigo1.png`: seis fotogramas de 64 × 64.
+Las demás acciones se dibujan provisionalmente con `pygame.draw` en
+`entities/enemies/enemy_draw.py`. Su imagen de 80 × 64 tiene márgenes para brazos y aviso,
 pero el cuerpo conserva su rectángulo de colisión de 32 × 48. El dibujo se ancla
 por los pies, incluyendo el desplazamiento de la cámara del nivel de Tiled.
 
@@ -36,3 +37,4 @@ Los tiempos se cuentan en actualizaciones del juego a 60 FPS y se congelan en pa
 Cada zarpazo puede aplicar 10 puntos de daño una sola vez y respeta la inmunidad
 del jugador. El simple contacto ya no causa daño. La muerte y los drops mantienen
 su funcionamiento; no se añade animación de muerte en esta versión.
+
