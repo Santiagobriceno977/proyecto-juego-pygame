@@ -123,6 +123,17 @@ class Player(pygame.sprite.Sprite):
 
     self.gestionar_colisiones_y(plataformas)
 
+    # Estar apoyado no requiere penetrar el suelo en cada fotograma.
+    # Rect usa píxeles enteros: una caída fraccionaria puede redondearse a cero.
+    if self.vel_y >= 0 and any(
+        self.rect.bottom == plataforma.rect.top
+        and self.rect.left < plataforma.rect.right
+        and self.rect.right > plataforma.rect.left
+        for plataforma in plataformas
+    ):
+      self.en_suelo = True
+      self.vel_y = 0
+
     if self.rect.left < 0:
       self.rect.left = 0
     elif self.rect.right > self.ancho_mundo:
