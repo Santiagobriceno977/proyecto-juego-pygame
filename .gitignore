@@ -1,3 +1,5 @@
 .venv/
 __pycache__/
 *.pyc
+save.json
+assets/fonts/aliens_and_cows_trial.ttf

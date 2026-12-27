@@ -54,7 +54,14 @@ class Player(pygame.sprite.Sprite):
     # === ATRIBUTOS PARA EL SISTEMA DE ARMAS ===
     self.mirando_derecha = True  # Dirección inicial del jugador
     self.movimiento_x = 0
+    self.duracion_indicador_arma = 1200  # ms que permanece visible el recuadro de arma
+    self.mostrar_arma_hasta = 0
     self.animacion_idle = CicloSprites("jugador_idle.png", ticks_por_frame=10)
+
+  def mostrar_indicador_arma(self):
+    """Reinicia el temporizador del recuadro flotante de arma (1,2 s)."""
+    if self.arma_equipada is not None:
+      self.mostrar_arma_hasta = pygame.time.get_ticks() + self.duracion_indicador_arma
 
   def recibir_daño(self, cantidad):
     """Absorbe el golpe con blindaje y devuelve si se aceptó el impacto."""

@@ -68,6 +68,8 @@ class Partida:
             return
         duracion = pygame.time.get_ticks() - self.instante_pausa
         self.jugador.ultimo_daño += duracion
+        if self.jugador.mostrar_arma_hasta > 0:
+            self.jugador.mostrar_arma_hasta += duracion
         armas = set(self.grupo_armas)
         armas.update(arma for arma in self.jugador.inventario if arma is not None)
         if self.jugador.arma_equipada is not None:
@@ -124,9 +126,8 @@ class Partida:
                 texto = self.fuente_hud.render("[E]", True, (255, 255, 0))
                 ventana.blit(texto, (arma.rect.x - camara_x - 10, arma.rect.y - 25 - self.camara_y))
         self.jugador.dibujar(ventana, camara_x, self.camara_y)
+        self.hud.dibujar_indicador_arma(ventana, self.jugador, camara_x, self.camara_y)
         self.hud.dibujar(ventana, self.jugador)
-        ayuda = self.fuente_hud.render("Esc · Pausa", True, (230, 230, 240))
-        ventana.blit(ayuda, (ANCHO_PANTALLA - ayuda.get_width() - 20, 92))
 
 
 

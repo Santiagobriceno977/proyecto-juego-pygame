@@ -114,6 +114,7 @@ class TiledMapTests(unittest.TestCase):
             game.procesar_evento(pygame.event.Event(pygame.KEYDOWN, key=k))
         key(pygame.K_RETURN)
         key(pygame.K_DOWN)
+        key(pygame.K_DOWN)  # VOLVER -> 0. PRUEBA -> 1. NIVEL UNO
         key(pygame.K_RETURN)
         self.assertIsNotNone(game.partida.mapa)
         original = game.partida
@@ -128,6 +129,7 @@ class TiledMapTests(unittest.TestCase):
         key(pygame.K_ESCAPE)
         game.volver_al_selector()
         with patch("pygame.image.load", side_effect=lambda _: pygame.Surface((40, 40))):
+            key(pygame.K_DOWN)  # 0. PRUEBA
             key(pygame.K_RETURN)
         self.assertIsNone(game.partida.mapa)
 
