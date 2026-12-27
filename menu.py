@@ -1,6 +1,13 @@
 from pathlib import Path
 import pygame
-from fuentes import cargar_fuente
+from fuentes import (
+    ESPACIADO_CONTROLES,
+    ESPACIADO_OPCIONES,
+    ESPACIADO_TITULO,
+    cargar_fuente,
+    medir_texto_espaciado,
+    renderizar_texto_espaciado,
+)
 
 
 BLANCO_HUESO = (240, 236, 224)
@@ -53,9 +60,9 @@ class Menu:
         self.opciones = tuple(opciones)
         self.subtitulo = subtitulo
         self.indice_seleccionado = 0
-        self.fuente_titulo = cargar_fuente(50)
-        self.fuente_opciones = cargar_fuente(30)
-        self.fuente_ayuda = cargar_fuente(24)
+        self.fuente_titulo = cargar_fuente(58)
+        self.fuente_opciones = cargar_fuente(34)
+        self.fuente_ayuda = cargar_fuente(26)
         self.botones = []
         self._recalcular_botones()
 
@@ -70,7 +77,9 @@ class Menu:
         y_inicial = self._inicio_opciones_y()
         self.botones = []
         for indice, (etiqueta, _) in enumerate(self.opciones):
-            texto_ancho, texto_alto = self.fuente_opciones.size(etiqueta)
+            texto_ancho, texto_alto = medir_texto_espaciado(
+                self.fuente_opciones, etiqueta, ESPACIADO_OPCIONES
+            )
             y = y_inicial + indice * PASO_OPCION
             rect = pygame.Rect(BARRA_X - 8, y - 4, max(80, texto_ancho + (MARGEN_TEXTO_X - BARRA_X) + 20),
                                texto_alto + 8)
@@ -120,11 +129,11 @@ class Menu:
                     break
         return None
 
-    def _render_texto_alpha(self, fuente, texto, alpha, color=BLANCO_HUESO, sombra=True):
-        imagen = fuente.render(texto, True, color).convert_alpha()
+    def _render_texto_alpha(self, fuente, texto, alpha, color=BLANCO_HUESO, sombra=True, espaciado=0):
+        imagen = renderizar_texto_espaciado(fuente, texto, color, espaciado)
         if sombra:
             capa = pygame.Surface((imagen.get_width() + 2, imagen.get_height() + 2), pygame.SRCALPHA)
-            negro = fuente.render(texto, True, (0, 0, 0)).convert_alpha()
+            negro = renderizar_texto_espaciado(fuente, texto, (0, 0, 0), espaciado)
             capa.blit(negro, (2, 2))
             capa.blit(imagen, (0, 0))
             imagen = capa
@@ -145,17 +154,21 @@ class Menu:
 
         # Título centrado arriba con línea horizontal de subrayado.
         if self.titulo:
-            titulo_img = self._render_texto_alpha(self.fuente_titulo, self.titulo, ALPHA_ACTIVO)
+            titulo_img = self._render_texto_alpha(
+                self.fuente_titulo, self.titulo, ALPHA_ACTIVO, espaciado=ESPACIADO_TITULO
+            )
             titulo_rect = titulo_img.get_rect(midtop=(self.ancho // 2, 42))
             superficie.blit(titulo_img, titulo_rect)
-            linea_y = titulo_rect.bottom - 6
+            linea_y = titulo_rect.bottom - 5
             pygame.draw.line(
                 superficie, BLANCO_HUESO,
                 (titulo_rect.left - 8, linea_y), (titulo_rect.right + 8, linea_y), 3,
             )
 
         if self.subtitulo:
-            sub_img = self._render_texto_alpha(self.fuente_ayuda, self.subtitulo, ALPHA_INACTIVO)
+            sub_img = self._render_texto_alpha(
+                self.fuente_ayuda, self.subtitulo, ALPHA_INACTIVO, espaciado=ESPACIADO_CONTROLES
+            )
             superficie.blit(sub_img, sub_img.get_rect(midtop=(self.ancho // 2, 118)))
 
         if self.controles:
@@ -171,8 +184,12 @@ class Menu:
             )
             y_filas = 152
             for i, (tecla, accion) in enumerate(filas):
-                tecla_img = self._render_texto_alpha(self.fuente_ayuda, tecla, ALPHA_ACTIVO)
-                accion_img = self._render_texto_alpha(self.fuente_ayuda, accion, ALPHA_INACTIVO)
+                tecla_img = self._render_texto_alpha(
+                    self.fuente_ayuda, tecla, ALPHA_ACTIVO, espaciado=ESPACIADO_CONTROLES
+                )
+                accion_img = self._render_texto_alpha(
+                    self.fuente_ayuda, accion, ALPHA_INACTIVO, espaciado=ESPACIADO_CONTROLES
+                )
                 y = y_filas + i * 36
                 superficie.blit(tecla_img, (MARGEN_TEXTO_X, y))
                 superficie.blit(accion_img, (420, y))
@@ -182,10 +199,12 @@ class Menu:
             activo = indice == self.indice_seleccionado
             alpha = ALPHA_ACTIVO if activo else ALPHA_INACTIVO
             y = y_inicial + indice * PASO_OPCION
-            img = self._render_texto_alpha(self.fuente_opciones, etiqueta, alpha)
+            img = self._render_texto_alpha(
+                self.fuente_opciones, etiqueta, alpha, espaciado=ESPACIADO_OPCIONES
+            )
             superficie.blit(img, (MARGEN_TEXTO_X, y))
             if activo:
-                alto_texto = max(14, self.fuente_opciones.size(etiqueta)[1] - 10)
+                alto_texto = max(14, self.fuente_opciones.size(etiqueta)[1] - 12)
                 barra_y = y + (self.fuente_opciones.size(etiqueta)[1] - alto_texto) // 2
                 pygame.draw.rect(
                     superficie, BLANCO_HUESO,

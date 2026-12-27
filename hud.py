@@ -1,5 +1,5 @@
 import pygame
-from fuentes import cargar_fuente
+from fuentes import ESPACIADO_HUD, cargar_fuente, renderizar_texto_espaciado
 
 
 BLANCO_HUESO = (240, 236, 224)
@@ -14,17 +14,17 @@ class HUD:
     """HUD minimalista de solo texto al 50% e indicador flotante de arma."""
 
     def __init__(self):
-        self.fuente = cargar_fuente(28)
-        self.fuente_estado = cargar_fuente(20)
+        self.fuente = cargar_fuente(30)
+        self.fuente_estado = cargar_fuente(22)
 
     @staticmethod
     def _porcentaje(valor, maximo):
         return round(max(0, min(1, valor / maximo)) * 100) if maximo > 0 else 0
 
     @staticmethod
-    def _render_con_borde(fuente, texto, color=BLANCO_HUESO, borde=BORDE_OSCURO):
-        base = fuente.render(texto, True, color).convert_alpha()
-        contorno = fuente.render(texto, True, borde).convert_alpha()
+    def _render_con_borde(fuente, texto, color=BLANCO_HUESO, borde=BORDE_OSCURO, espaciado=ESPACIADO_HUD):
+        base = renderizar_texto_espaciado(fuente, texto, color, espaciado)
+        contorno = renderizar_texto_espaciado(fuente, texto, borde, espaciado)
         superficie = pygame.Surface((base.get_width() + 2, base.get_height() + 2), pygame.SRCALPHA)
         for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
             superficie.blit(contorno, (1 + dx, 1 + dy))
@@ -39,10 +39,10 @@ class HUD:
         recargando = bool(arma and arma.iniciando_recarga > 0)
 
         filas = (("HP", hp), ("AP", ap), ("AMMO", ammo))
-        paso = 28
-        col_sep = 84
-        col_val = 100
-        alto_total = paso * len(filas) + (26 if recargando else 4)
+        paso = 32
+        col_sep = 82
+        col_val = 98
+        alto_total = paso * len(filas) + (28 if recargando else 4)
         capa = pygame.Surface((260, alto_total), pygame.SRCALPHA)
 
         for indice, (etiqueta, valor) in enumerate(filas):
