@@ -11,8 +11,8 @@ DIRECTORIO_FUENTES = Path(__file__).resolve().parent / "assets" / "fonts"
 # Cambia estos valores para ajustar el aire entre letras.
 ESPACIADO_TITULO = 4
 ESPACIADO_OPCIONES = 4
-ESPACIADO_CONTROLES = 2
-ESPACIADO_HUD = 2
+ESPACIADO_CONTROLES = 4
+ESPACIADO_HUD = 4
 
 
 def cargar_fuente(tamano, retro=False):

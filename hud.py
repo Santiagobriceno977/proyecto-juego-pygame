@@ -14,8 +14,8 @@ class HUD:
     """HUD minimalista de solo texto al 50% e indicador flotante de arma."""
 
     def __init__(self):
-        self.fuente = cargar_fuente(30)
-        self.fuente_estado = cargar_fuente(22)
+        self.fuente = cargar_fuente(20)
+        self.fuente_estado = cargar_fuente(18)
 
     @staticmethod
     def _porcentaje(valor, maximo):
@@ -39,9 +39,9 @@ class HUD:
         recargando = bool(arma and arma.iniciando_recarga > 0)
 
         filas = (("HP", hp), ("AP", ap), ("AMMO", ammo))
-        paso = 32
-        col_sep = 82
-        col_val = 98
+        paso = 24
+        col_sep = 66
+        col_val = 78
         alto_total = paso * len(filas) + (28 if recargando else 4)
         capa = pygame.Surface((260, alto_total), pygame.SRCALPHA)
 

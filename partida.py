@@ -50,7 +50,7 @@ class Partida:
             self.grupo_armas.add(arma)
         self.spawn_manager = SpawnManager(ZONAS_ENEMIGOS, superficie)
         self.instante_pausa = None
-        self.fuente_hud = cargar_fuente(28)
+        self.fuente_hud = cargar_fuente(20)
         self.hud = HUD()
         try:
             fondo = pygame.image.load("assets/background.png").convert()
@@ -123,7 +123,7 @@ class Partida:
             enemigo.dibujar(ventana, camara_x, self.camara_y)
         for arma in self.grupo_armas:
             if self.jugador.rect.colliderect(arma.rect.inflate(40, 40)):
-                texto = self.fuente_hud.render("[E]", True, (255, 255, 0))
+                texto = self.fuente_hud.render("[ E ]", True, (255, 255, 0))
                 ventana.blit(texto, (arma.rect.x - camara_x - 10, arma.rect.y - 25 - self.camara_y))
         self.jugador.dibujar(ventana, camara_x, self.camara_y)
         self.hud.dibujar_indicador_arma(ventana, self.jugador, camara_x, self.camara_y)

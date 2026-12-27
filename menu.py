@@ -60,9 +60,9 @@ class Menu:
         self.opciones = tuple(opciones)
         self.subtitulo = subtitulo
         self.indice_seleccionado = 0
-        self.fuente_titulo = cargar_fuente(58)
-        self.fuente_opciones = cargar_fuente(34)
-        self.fuente_ayuda = cargar_fuente(26)
+        self.fuente_titulo = cargar_fuente(36)
+        self.fuente_opciones = cargar_fuente(21)
+        self.fuente_ayuda = cargar_fuente(21)
         self.botones = []
         self._recalcular_botones()
 
