@@ -51,6 +51,7 @@ def gestionar_eventos_teclado(evento, jugador, grupo_armas):
                     jugador.indice_arma_activa = 2
 
                 jugador.arma_equipada = arma
+                jugador.mostrar_indicador_arma()
                 grupo_armas.remove(arma)
                 break
 
@@ -59,16 +60,19 @@ def gestionar_eventos_teclado(evento, jugador, grupo_armas):
         if len(jugador.inventario) > 0 and jugador.inventario[0] is not None:
             jugador.arma_equipada = jugador.inventario[0]
             jugador.indice_arma_activa = 0
+            jugador.mostrar_indicador_arma()
 
     elif evento.key == pygame.K_2:
         if len(jugador.inventario) > 1 and jugador.inventario[1] is not None:
             jugador.arma_equipada = jugador.inventario[1]
             jugador.indice_arma_activa = 1
+            jugador.mostrar_indicador_arma()
 
     elif evento.key == pygame.K_3:
         if len(jugador.inventario) > 2 and jugador.inventario[2] is not None:
             jugador.arma_equipada = jugador.inventario[2]
             jugador.indice_arma_activa = 2
+            jugador.mostrar_indicador_arma()
 
 
 

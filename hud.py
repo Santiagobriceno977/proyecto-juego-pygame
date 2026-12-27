@@ -1,72 +1,103 @@
-from pathlib import Path
 import pygame
 from fuentes import cargar_fuente
 
 
-AMBAR = (255, 199, 35)
+BLANCO_HUESO = (240, 236, 224)
+BORDE_OSCURO = (20, 22, 26)
+ALPHA_HUD = 128                 # 50% opacidad para no tapar la acción
+CAJA_ARMA_TAMANO = (44, 24)     # Margen interno alrededor del sprite real 32×16
+CAJA_ARMA_COLOR = (55, 58, 64, 215)
+ALTO_SPRITE_PERSONAJE = 64      # Hojas de sprites 64×64 alineadas por los pies
 
 
 class HUD:
-    """Panel superior de Hope, con los valores actuales del jugador."""
+    """HUD minimalista de solo texto al 50% e indicador flotante de arma."""
 
     def __init__(self):
-        ruta = Path(__file__).resolve().parent / "assets" / "ui" / "hud_frame.png"
-        self.marco = pygame.transform.scale(
-            pygame.image.load(str(ruta)).convert_alpha(), (768, 72))
-        self.fuente = cargar_fuente(34, retro=True)
-        self.fuente_arma = cargar_fuente(28, retro=True)
-        self.fuente_estado = cargar_fuente(18, retro=True)
-        self._iconos = {}
+        self.fuente = cargar_fuente(28)
+        self.fuente_estado = cargar_fuente(20)
 
     @staticmethod
     def _porcentaje(valor, maximo):
         return round(max(0, min(1, valor / maximo)) * 100) if maximo > 0 else 0
 
-    def _texto(self, panel, texto, fuente, rect):
-        imagen = fuente.render(texto, False, AMBAR)
-        if imagen.get_width() > rect.width:
-            escala = rect.width / imagen.get_width()
-            imagen = pygame.transform.scale(
-                imagen, (rect.width, max(1, round(imagen.get_height() * escala))))
-        panel.blit(imagen, imagen.get_rect(center=rect.center))
-
-    def _icono(self, original):
-        if original not in self._iconos:
-            # Conserva la silueta y la transparencia del arma con el color del HUD.
-            silueta = pygame.mask.from_surface(original).to_surface(
-                setcolor=(*AMBAR, 255), unsetcolor=(0, 0, 0, 0))
-            limites = silueta.get_bounding_rect()
-            if limites.width and limites.height:
-                silueta = silueta.subsurface(limites).copy()
-                escala = min(156 / limites.width, 38 / limites.height)
-                silueta = pygame.transform.scale(
-                    silueta, (max(1, round(limites.width * escala)),
-                              max(1, round(limites.height * escala))))
-            self._iconos[original] = silueta
-        return self._iconos[original]
+    @staticmethod
+    def _render_con_borde(fuente, texto, color=BLANCO_HUESO, borde=BORDE_OSCURO):
+        base = fuente.render(texto, True, color).convert_alpha()
+        contorno = fuente.render(texto, True, borde).convert_alpha()
+        superficie = pygame.Surface((base.get_width() + 2, base.get_height() + 2), pygame.SRCALPHA)
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            superficie.blit(contorno, (1 + dx, 1 + dy))
+        superficie.blit(base, (1, 1))
+        return superficie
 
     def dibujar(self, ventana, jugador):
-        panel = self.marco.copy()
-        hp = self._porcentaje(jugador.vida, jugador.vida_maxima)
-        ap = self._porcentaje(jugador.blindaje, jugador.blindaje_maximo)
-        self._texto(panel, f"HP {hp}%", self.fuente, pygame.Rect(107, 14, 134, 44))
-        self._texto(panel, f"AP {ap}%", self.fuente, pygame.Rect(257, 14, 128, 44))
-
+        hp = f"{self._porcentaje(jugador.vida, jugador.vida_maxima)}%"
+        ap = f"{self._porcentaje(jugador.blindaje, jugador.blindaje_maximo)}%"
         arma = jugador.arma_equipada
-        nombre = arma.stats.nombre.upper() if arma else "SIN ARMA"
-        municion = f"{arma.balas_en_cargador:02d} / {arma.municion_total:02d}" if arma else "-- / --"
-        self._texto(panel, nombre, self.fuente_arma, pygame.Rect(608, 7, 146, 27))
-        self._texto(panel, municion, self.fuente_arma, pygame.Rect(608, 36, 146, 28))
-        if arma:
-            original = getattr(arma, "icono", None)
-            if original is not None:
-                icono = self._icono(original)
-                panel.blit(icono, icono.get_rect(center=(508, 31)))
-            if arma.iniciando_recarga > 0:
-                self._texto(panel, "RECARGANDO", self.fuente_estado,
-                            pygame.Rect(425, 50, 166, 18))
+        ammo = f"{arma.balas_en_cargador}/{arma.municion_total}" if arma else "--/--"
+        recargando = bool(arma and arma.iniciando_recarga > 0)
 
-        ancho = min(768, max(1, ventana.get_width() - 32))
-        if ancho != 768:
-            panel = pygame.transform.scale(panel, (ancho, max(1, round(72 * ancho / 768))))
-        ventana.blit(panel, ((ventana.get_width() - ancho) // 2, 12))
+        filas = (("HP", hp), ("AP", ap), ("AMMO", ammo))
+        paso = 28
+        col_sep = 84
+        col_val = 100
+        alto_total = paso * len(filas) + (26 if recargando else 4)
+        capa = pygame.Surface((260, alto_total), pygame.SRCALPHA)
+
+        for indice, (etiqueta, valor) in enumerate(filas):
+            y = indice * paso
+            capa.blit(self._render_con_borde(self.fuente, etiqueta), (0, y))
+            capa.blit(self._render_con_borde(self.fuente, "|"), (col_sep, y))
+            capa.blit(self._render_con_borde(self.fuente, valor), (col_val, y))
+
+        if recargando:
+            estado = self._render_con_borde(self.fuente_estado, "RECARGANDO")
+            capa.blit(estado, (0, len(filas) * paso))
+
+        # Aplicar opacidad al 50% al bloque completo para evitar doble transparencia.
+        capa.set_alpha(ALPHA_HUD)
+        ventana.blit(capa, (24, 18))
+
+    def dibujar_indicador_arma(self, ventana, jugador, camara_x=0, camara_y=0):
+        """Muestra el sprite real del arma (32×16) dentro de un cuadro 44×24 sobre el jugador."""
+        arma = jugador.arma_equipada
+        if arma is None or pygame.time.get_ticks() >= jugador.mostrar_arma_hasta:
+            return
+
+        caja_w, caja_h = CAJA_ARMA_TAMANO
+        tri_ancho, tri_alto = 12, 8
+        espacio = 4
+        margen_pantalla = 4
+
+        centro_x = jugador.rect.centerx - camara_x
+        alto_visual = jugador.rect.height if jugador.agachado else max(
+            jugador.rect.height, ALTO_SPRITE_PERSONAJE
+        )
+        top_jugador = jugador.rect.bottom - alto_visual - camara_y
+
+        tri_base_y = top_jugador - 6 - tri_alto
+        caja_x = round(centro_x - caja_w / 2)
+        caja_y = round(tri_base_y - espacio - caja_h)
+
+        # Evitar que el indicador salga por los bordes de la ventana.
+        ancho_v, alto_v = ventana.get_size()
+        caja_x = max(margen_pantalla, min(caja_x, ancho_v - caja_w - margen_pantalla))
+        caja_y = max(margen_pantalla, min(caja_y, alto_v - caja_h - espacio - tri_alto - margen_pantalla))
+
+        caja = pygame.Surface(CAJA_ARMA_TAMANO, pygame.SRCALPHA)
+        caja.fill(CAJA_ARMA_COLOR)
+        sprite = getattr(arma, "image", None)
+        if sprite is not None:
+            # Tamaño real del sprite (32×16 px), sin reescalar.
+            caja.blit(sprite, sprite.get_rect(center=(caja_w // 2, caja_h // 2)))
+        ventana.blit(caja, (caja_x, caja_y))
+
+        tri_cx = caja_x + caja_w // 2
+        tri_top = caja_y + caja_h + espacio
+        puntos = (
+            (tri_cx - tri_ancho // 2, tri_top),
+            (tri_cx + tri_ancho // 2, tri_top),
+            (tri_cx, tri_top + tri_alto),
+        )
+        pygame.draw.polygon(ventana, BLANCO_HUESO, puntos)

@@ -38,6 +38,7 @@ class GameFlowTests(unittest.TestCase):
     def play(self):
         self.key(pygame.K_RETURN)
         self.assertEqual(self.game.estado, "NIVELES")
+        self.key(pygame.K_DOWN)  # Índice 0 es VOLVER; índice 1 es 0. PRUEBA
         self.key(pygame.K_RETURN)
         self.assertEqual(self.game.estado, "JUGANDO")
         return self.game.partida
@@ -191,6 +192,7 @@ class GameFlowTests(unittest.TestCase):
         self.assertEqual(self.game.estado, "NIVELES")
         self.assertIsNone(self.game.partida)
         self.assertTrue(self.game.activo)
+        self.key(pygame.K_DOWN)
         self.key(pygame.K_RETURN)
         self.assertEqual(self.game.partida.jugador.vida, 100)
 
@@ -204,17 +206,20 @@ class GameFlowTests(unittest.TestCase):
     def test_exit_pause_returns_to_selector(self):
         self.play()
         self.key(pygame.K_ESCAPE)
-        self.key(pygame.K_DOWN)
+        self.key(pygame.K_UP)  # última opción: SALIR
         self.key(pygame.K_RETURN)
         self.assertEqual(self.game.estado, "NIVELES")
         self.assertIsNone(self.game.partida)
 
     def test_mouse_can_select_and_start_level(self):
-        for state in ("MENU", "NIVELES"):
-            self.assertEqual(self.game.estado, state)
-            rect = self.game.menus[state].botones[0]
-            self.game.procesar_evento(pygame.event.Event(
-                pygame.MOUSEBUTTONDOWN, pos=rect.center, button=1))
+        self.assertEqual(self.game.estado, "MENU")
+        rect = self.game.menus["MENU"].botones[0]
+        self.game.procesar_evento(pygame.event.Event(
+            pygame.MOUSEBUTTONDOWN, pos=rect.center, button=1))
+        self.assertEqual(self.game.estado, "NIVELES")
+        rect = self.game.menus["NIVELES"].botones[1]  # 0. PRUEBA
+        self.game.procesar_evento(pygame.event.Event(
+            pygame.MOUSEBUTTONDOWN, pos=rect.center, button=1))
         self.assertEqual(self.game.estado, "JUGANDO")
 
     def test_quit_is_available_on_every_screen(self):
